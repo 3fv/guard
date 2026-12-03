@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module type="WEB_MODULE" version="4">
   <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$/../deferred">
+      <excludePattern pattern="lib" />
+      <excludePattern pattern="node_modules" />
+      <excludePattern pattern="dist" />
+    </content>
+    <content url="file://$MODULE_DIR$/../ditsy">
+      <excludePattern pattern="lib" />
+      <excludePattern pattern="node_modules" />
+      <excludePattern pattern="dist" />
+    </content>
+    <content url="file://$MODULE_DIR$/../electron-utility-process-manager">
+      <excludePattern pattern="lib" />
+      <excludePattern pattern="node_modules" />
+      <excludePattern pattern="dist" />
+    </content>
     <content url="file://$MODULE_DIR$">
       <sourceFolder url="file://$MODULE_DIR$/src" type="java-resource" />
       <sourceFolder url="file://$MODULE_DIR$/src/test" type="java-test-resource" />
@@ -9,6 +24,16 @@
       <excludeFolder url="file://$MODULE_DIR$/lib" />
       <excludeFolder url="file://$MODULE_DIR$/temp" />
       <excludeFolder url="file://$MODULE_DIR$/tmp" />
+      <excludePattern pattern="lib" />
+      <excludePattern pattern="node_modules" />
+      <excludePattern pattern="dist" />
+    </content>
+    <content url="file://$MODULE_DIR$/../logger-proxy">
+      <excludePattern pattern="lib" />
+      <excludePattern pattern="node_modules" />
+      <excludePattern pattern="dist" />
+    </content>
+    <content url="file://$MODULE_DIR$/../prelude-ts">
       <excludePattern pattern="lib" />
       <excludePattern pattern="node_modules" />
       <excludePattern pattern="dist" />
