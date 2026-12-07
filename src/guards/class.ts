@@ -1,56 +1,80 @@
+import type { ClassConstructor, TypeGuard } from "./types.js"
+
+/** Where a function's name starts in its source: `function X` holds X at 9. */
+const FunctionNameIndex = 9,
+  /** The character code of `A`. */
+  FirstUppercaseCode = 65,
+  /** The character code of `Z`. */
+  LastUppercaseCode = 90
+
 /**
- * Is ES6+ class
+ * True when `value` is a class written with `class` syntax.
  *
  * @see https://stackoverflow.com/questions/29093396/how-do-you-check-the-difference-between-an-ecmascript-6-class-and-function/49510834
- *
- * @param {any} value
- * @returns {boolean}
  */
-import type { ClassConstructor, TypeGuard } from "./types"
-
-export function isNativeClass <T = any>(value:any): value is ClassConstructor<T> {
-  return typeof value === 'function' && value.toString().indexOf('class') === 0
+// unknown-boundary: a type guard narrows a value of any type
+// any-boundary: the instances of a class of unknown origin are the caller's to type
+export function isNativeClass<T = any>(
+  value: unknown
+): value is ClassConstructor<T> {
+  return typeof value === "function" && value.toString().indexOf("class") === 0
 }
-
-// Character positions
-const INDEX_OF_FUNCTION_NAME = 9  // "function X", X is at index 9
-const FIRST_UPPERCASE_INDEX_IN_ASCII = 65  // A is at index 65 in ASCII
-const LAST_UPPERCASE_INDEX_IN_ASCII = 90   // Z is at index 90 in ASCII
 
 /**
- * Is Conventional Class
- * Looks for function with capital first letter MyClass
- * First letter is the 9th character
- * If changed, isClass must also be updated
- * @param {any} value
- * @returns {boolean}
+ * True when `value` is a function whose name starts with a capital letter: a
+ * class written as a function (`function MyClass`). `isClass` relies on it.
  */
-export function isConventionalClass <T = any>(value:any): value is ClassConstructor<T> {
-  if ( typeof value !== 'function' )  return false
-  const c = value.toString().charCodeAt(INDEX_OF_FUNCTION_NAME)
-  return c >= FIRST_UPPERCASE_INDEX_IN_ASCII && c <= LAST_UPPERCASE_INDEX_IN_ASCII
+// unknown-boundary: a type guard narrows a value of any type
+// any-boundary: the instances of a class of unknown origin are the caller's to type
+export function isConventionalClass<T = any>(
+  value: unknown
+): value is ClassConstructor<T> {
+  if (typeof value !== "function") return false
+
+  const code = value.toString().charCodeAt(FunctionNameIndex)
+
+  return code >= FirstUppercaseCode && code <= LastUppercaseCode
 }
 
-
-export function isClass<T = any>(value: any, includeConventional: boolean = true): value is ClassConstructor<T> {
-  return isNativeClass<T>(value) || (includeConventional && isConventionalClass<T>(value))
+/** True when `value` is a class, conventional classes included unless `includeConventional` is false. */
+// unknown-boundary: a type guard narrows a value of any type
+// any-boundary: the instances of a class of unknown origin are the caller's to type
+export function isClass<T = any>(
+  value: unknown,
+  includeConventional: boolean = true
+): value is ClassConstructor<T> {
+  return (
+    isNativeClass<T>(value) ||
+    (includeConventional && isConventionalClass<T>(value))
+  )
 }
 
-
-
-
-
-export function createInstanceOfGuard<T, Ctor extends ClassConstructor<T>>(ctor: Ctor): ((o: any) => o is T) {
-  return (o: any): o is T => o instanceof ctor
+/** A type guard for the instances of `ctor`. */
+export function createInstanceOfGuard<T, Ctor extends ClassConstructor<T>>(
+  ctor: Ctor
+): TypeGuard<T> {
+  // unknown-boundary: a type guard narrows a value of any type
+  return (o: unknown): o is T => o instanceof ctor
 }
 
-export function instanceOf<T extends {}, Ctor extends ClassConstructor<T>>(ctor: Ctor) {
-  return createInstanceOfGuard<T,Ctor>(ctor)
-} 
-
-export function createGenericGuard<T>(tester: (val:any) => val is T):TypeGuard<T>
-export function createGenericGuard<T>(type:{new():T}, tester: (val:any) => val is T):TypeGuard<T>
-export function createGenericGuard<T>(typeOrTest: ({new():T} | ((val:any) => val is T)), tester?: (val:any) => val is T) {
-  return tester as TypeGuard<T>
+/** A type guard for the instances of `ctor`. */
+export function instanceOf<T extends object, Ctor extends ClassConstructor<T>>(
+  ctor: Ctor
+): TypeGuard<T> {
+  return createInstanceOfGuard<T, Ctor>(ctor)
 }
 
+/** The type guard `tester`. */
+export function createGenericGuard<T>(tester: TypeGuard<T>): TypeGuard<T>
+/** The type guard `tester` for the instances of `type`. */
+export function createGenericGuard<T>(
+  type: ClassConstructor<T>,
+  tester: TypeGuard<T>
+): TypeGuard<T>
+/** The type guard of either form: `tester` when given, else the first argument. */
+export function createGenericGuard<T>(
+  typeOrTest: ClassConstructor<T> | TypeGuard<T>,
+  tester?: TypeGuard<T>
+): TypeGuard<T> {
+  return tester ?? (typeOrTest as TypeGuard<T>)
+}
