@@ -1,5 +1,6 @@
-import { isNumber } from "./guards/primitive.js"
+import { isNumber } from "./guards/Primitive.js"
 
-export function toNumber(str:string|number):number {
-  return isNumber(str) ? str : parseInt(str,10)
+/** `str` as a number: a number as it is, a string parsed as a base-10 integer. */
+export function toNumber(str: string | number): number {
+  return isNumber(str) ? str : parseInt(str, 10)
 }
